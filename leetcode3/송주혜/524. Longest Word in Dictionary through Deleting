@@ -1,0 +1,21 @@
+class Solution:
+    def findLongestWord(self, s: str, dictionary: list[str]) -> str:
+        result = ""
+
+        for word in dictionary:
+
+            if len(word) < len(result):
+                continue
+            if len(word) == len(result) and word >= result:
+                continue
+
+            # word가 s의 부분 수열인지
+            i = 0
+            for ch in s:
+                if i < len(word) and ch == word[i]:
+                    i += 1
+
+            if i == len(word):
+                result = word
+
+        return result
