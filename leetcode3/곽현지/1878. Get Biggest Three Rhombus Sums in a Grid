@@ -1,0 +1,62 @@
+import java.util.TreeSet;
+
+class Solution {
+    public int[] getBiggestThree(int[][] grid) {
+        int m = grid.length;    // 행의 크기
+        int n = grid[0].length; // 열의 길이 
+        TreeSet<Integer> topThree = new TreeSet<>(); 
+
+        // 모든 칸을 반지름인 (r, c)를 시작점으로 둠 
+        for (int r = 0; r < m; r++) {
+            for (int c = 0; c < n; c++) {
+                addSum(topThree, grid[r][c]);
+
+                // 방향 회전하기 
+                for (int len = 1; r + 2 * len < m && c - len >= 0 && c + len < n; len++) {
+                    int sum = 0; 
+
+                    // 위 -> 오른쪽 
+                    for (int i = 0; i < len; i++) {
+                        sum += grid[r + i][c + i];
+                    }
+
+                    // 오른쪽 -> 아래 
+                    for (int i = 0; i < len; i++) {
+                        sum += grid[r + len + i][c + len - i];
+                    }
+
+                    // 아래 -> 왼쪽 
+                    for (int i = 0; i < len; i++) {
+                        sum += grid[r + 2 * len - i][c - i];
+                    }
+
+                    // 왼쪽 -> 위 
+                    for (int i = 0; i < len; i++) {
+                        sum += grid[r + len - i][c - len + i];
+                    }
+
+                    // 대각선의 합 구하기 
+                    addSum(topThree, sum);
+                }
+            }
+        }
+
+        int size = topThree.size();     // 1행 3열의 길이 
+        int[] ans = new int[size]; 
+        int idx = 0; 
+        // 꼭짓점 대각선 합 구하기 
+        for (int val : topThree.descendingSet()) {
+            ans[idx++] = val; 
+        }
+        return ans;
+    }
+
+    private void addSum(TreeSet<Integer> set, int val) {
+        set.add(val); 
+        if (set.size() > 3) {
+            set.pollFirst();
+        }
+    }
+}
+
+// 시간복잡도 : O(m x n x k^2); => 행과 열, 만들 수 있는 최대 마름모의크기 = k^2 
