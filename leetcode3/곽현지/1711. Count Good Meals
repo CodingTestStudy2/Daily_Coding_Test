@@ -1,0 +1,38 @@
+import java.util.HashMap; 
+import java.util.Map; 
+
+class Solution {
+    public int countPairs(int[] deliciousness) {
+        int MOD = 1000000007;   // 최대 식사 수의 합이 2^21이므로 그에 맞는 길이 값을 변수로 설정 
+
+        // 배열을 순회하면서 현재 숫자와 다른 숫자를 더해 2의 거듭제곱의 되는 짝을 구하는 방
+        // 두 수의 합을 구해야 하므로 Integer 두 개로 선언
+        Map<Integer, Integer> countMap = new HashMap<>(); 
+
+        long answer = 0; 
+
+        // deliciousness : 식사할 수 있는 횟수 
+        for (int d : deliciousness) {
+            // 한 음식당 최대 2^20까지 가능하므로 두 수의 최대 합이 2^21임 => 2^21까지 가능
+            // i : 거듭제곱 
+            for (int i = 0; i <= 21; i++) {
+                int target = (1 << i) - d; // 2^i - d
+                
+                // target이 음수면 이후 2의 거듭제곱만 확인하면 되므로 계속 진행
+                if (target < 0) {
+                    continue;
+                }
+                
+                // 두 합으로 2의 거듭제곱인 답을 누적
+                if (countMap.containsKey(target)) {
+                    answer = (answer + countMap.get(target)) % MOD;
+                }
+            }
+            // 현재 숫자의 등장 횟수 기록 
+            countMap.put(d, countMap.getOrDefault(d, 0) + 1);
+        }
+        return (int) answer; 
+    }
+}
+
+// 시간복잡도 : O(N) => 배열 길이 N만큼 순회
