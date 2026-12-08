@@ -1,0 +1,53 @@
+// 최소 한 개 이상을 만족하기 위해 최소한의 문자 변경 횟수를 구하는 문제 (조건 1~3 참조) -> 총 조건이 3가지 중에서 어느 하나라도 만족하면 됨 
+class Solution {
+    public int minCharacters(String a, String b) {
+        int m = a.length();     // a 배열의 길이 
+        int n = b.length();     // b 배열의 길이 
+
+        int[] countA = new int[26];     // 총 알파벳이 26개이므로, 26개의 행을 가진, A 알파벳 등장하는 횟수를 지정하기 위해 변수 선언  
+        int[] countB = new int[26];     
+
+        // 각 문자열의 알파벳 등장 횟수 저장 
+        // 배열 a,b에서 등장했던 a의 개수 누적해서 저장  
+        for (char c : a.toCharArray()) {
+            countA[c - 'a']++;
+        }
+
+        for (char c : b.toCharArray()) {
+            countB[c - 'a']++;
+        }
+
+        int answer = m + n; 
+
+        // 조건 3 : 모든 문자를 동일한 문자로 변경 
+        for (int i = 0; i < 26; i++) {
+            // 모든 배열에서 특정 알파벳(a, b)이 들어있는 수를 빼기
+            int cost = m + n - countA[i] - countB[i]; 
+
+            answer = Math.min(answer, cost); 
+        }
+
+        // 조건 1,2 : 알파벳 경계값을 기준으로 비교 
+        // 두 알파벳을 사용하여 비교하니까 인덱스는 25까지 필요함 
+        int prefixA = 0;    // 이전 알파벳을 변경했던 배열 값이 a일 경우
+        int prefixB = 0;    // 이전 알파벳을 변경했던 배열 값이 b일 경우 
+
+        for (int i = 0; i < 25; i++) {
+            prefixA += countA[i];   // 최근에 변경된 알파벳의 수를 누적 
+            prefixB += countB[i];
+
+            // 조건 1 : a의 모든 문자가 b보다 작아야 함 
+            int cost1 = (m - prefixA) + prefixB;
+
+            // 조건 2 : b의 모든 문자가 a보다 작아야 함 
+            int cost2 = (n - prefixB) + prefixA;
+
+            answer = Math.min(answer, cost1); 
+            answer = Math.min(answer, cost2); 
+        }
+
+        return answer;
+    }
+}
+
+// 시간복잡도 : O(m + n) => 두 배열을 순회
