@@ -1,0 +1,46 @@
+import java.util.Arrays;
+
+// 두 변수의 대소 값 차이의 합 구하기 
+class Solution {
+    public int minAbsoluteSumDiff(int[] nums1, int[] nums2) {
+        final int MOD = 1_000_000_007;
+        int n = nums1.length;
+        
+        // 이진 탐색을 위해 nums1 복사본 정렬
+        int[] sorted = nums1.clone();
+        Arrays.sort(sorted);
+        
+        long totalDiff = 0; // 원래 절대 차이의 총합
+        long maxGain = 0;   // 한 번의 교체로 줄일 수 있는 최대 차이
+        
+        for (int i = 0; i < n; i++) {
+            // 대소 값 차이 구하기 
+            int currentDiff = Math.abs(nums1[i] - nums2[i]);
+            // 대소 값 차이의 합 누적 
+            totalDiff += currentDiff;
+            
+            // nums2[i]와 가장 가까운 값을 sorted 배열에서 탐색
+            int idx = Arrays.binarySearch(sorted, nums2[i]);
+            if (idx < 0) {
+                idx = -idx - 1; // 삽입 위치로 변환
+            }
+            
+            // 후보 1: nums2[i]보다 크거나 같은 가장 가까운 값 (idx)
+            if (idx < n) {
+                int newDiff = Math.abs(sorted[idx] - nums2[i]);
+                maxGain = Math.max(maxGain, currentDiff - newDiff);
+            }
+            
+            // 후보 2: nums2[i]보다 작은 가장 가까운 값 (idx - 1)
+            if (idx > 0) {
+                int newDiff = Math.abs(sorted[idx - 1] - nums2[i]);
+                maxGain = Math.max(maxGain, currentDiff - newDiff);
+            }
+        }
+        
+        // 결과 반환 
+        return (int) ((totalDiff - maxGain) % MOD);
+    }
+}
+
+// 시간복잡도 : O(N log N) => 각 원소마다 이진 탐색 수행 
