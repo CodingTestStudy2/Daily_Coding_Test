@@ -1,0 +1,22 @@
+class Solution {
+    public long minimumPerimeter(long neededApples) {
+        long left = 1; 
+        long right = 100000;        // 10^15를 만족해야 함 
+
+        while (left < right) {
+            long mid = left + (right - left) / 2; 
+            long totalApples = 2 * mid * (mid + 1) * (2 * mid + 1);     // 현재 정원에 포함된 사과의 개수 
+
+            if (totalApples >= neededApples) {
+                right = mid; 
+            } else {
+                left = mid + 1; 
+            }
+        }
+
+        // 한 번의 길이가 2 * left 이므로 둘레는 8 * left 
+        return left * 8; 
+    }
+}
+
+// 시간복잡도 : O(log N) => 모든 사과의 개수를 곱해야 하므로 세제곱근이 되기 때문에 log N으로 추정
