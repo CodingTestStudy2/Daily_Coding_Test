@@ -1,0 +1,69 @@
+import java.util.HashMap; 
+import java.util.Map;
+
+class Solution {
+    public int maxNumberOfFamilies(int n, int[][] reservedSeats) {
+        for (int i = 0; i < reservedSeats.length; i++) { // 좌석 행이 순차적으로 정렬되지 않기 때문에, 행 오름차순으로 정렬해준다.
+            for (int j = i + 1; j < reservedSeats.length; j++) {
+                if (reservedSeats[i][0] > reservedSeats[j][0]) {
+                    int[] tmp = reservedSeats[i];
+                    reservedSeats[i] = reservedSeats[j];
+                    reservedSeats[j] = tmp;
+                }
+            }
+        }
+
+        int sum = 0; 
+        int[] map = new int[10]; 
+        HashSet<Integer> cnt = new HashSet<Integer>(); 
+        int row = 0; 
+        cnt.add(reservedSeats[0][0]);
+
+        for (int i = 0; i < reservedSeats.length; i++) {
+            row = reservedSeats[i][0];
+            if(cnt.contains(row)) {
+                map[reservedSeats[i][1]-1] = 1;
+                continue;
+            }
+            sum += count (map);
+            
+            Arrays.fill(map, 0);
+            map[reservedSeats[i][1]-1] = 1;
+            cnt.add(row);
+        }
+        sum += count (map);
+        sum += (n - cnt.size()) * 2;
+        return sum;
+    }
+
+    private int count(int[] rs) {
+        
+        int[][] seats = {
+            {2, 3, 4, 5},
+            {4, 5, 6, 7},
+            {6, 7, 8, 9},
+        };
+        int ret = 0;
+        boolean prevTaken = false;
+        for (int i = 0; i < seats.length; i++) {
+            if (prevTaken) {
+                prevTaken = false;
+                continue;
+            }
+            boolean taken = false;
+            for (int j = 0; j < 4; j++) {
+                if (rs[seats[i][j]-1] == 1) {
+                    taken = true;
+                    break;
+                }
+            }
+            if (!taken) {
+                ret++;
+                prevTaken = true;
+            }
+        }
+        return ret;
+    }
+}
+
+// 시간복잡도 : O(n^2)로 한 듯..

@@ -1,0 +1,38 @@
+class Solution {
+    public int minMoves(int[] nums, int limit) {
+        int n = nums.length; 
+
+        int[] diff = new int[2 * limit + 2];    // 배열을 2*limit + 2까지 누적합을 계산해야 하므로  
+
+        for (int i = 0; i < n / 2; i++) {
+            int a = nums[i];        // 맨 처음 인덱스 값 (맨 처음 인덱스 값과 맨 마지막 인덱스 값의 합이 될 변수)
+            int b = nums[n - 1- i];     // 맨 마지막 인덱스 값 
+            int lo = Math.min(a, b);        // 최대값   
+            int hi = Math.max(a, b);        // 최소값
+
+            // 기본적으로 모든 쌍은 최대 2번 바꿀 수 있다고 가정 
+            diff[2] += 2; 
+
+            // [lo + 1, hi + limit] 구간에서는 1번만 바꿔도 됨 (-1)
+            // 각 인덱스의 합이 동일하기 통일하기 위해 1번만 바꿔야 하는 상황 
+            diff[lo + 1] -= 1; 
+            diff[hi + limit + 1] += 1; 
+
+            // [a + b, a + b] 구간에서는 0번만 바꿔도 됨 (-1) 추가 
+            // 맨 처음 인덱스 값과 만 마지막 인덱스와의 값 합과 각 마주하는 인덱스 값의 합이 동일할 경우 
+            diff[a + b] -= 1; 
+            diff[a + b + 1] += 1; 
+        }
+
+        int ans = n; 
+        int curMoves = 0;   // 인덱스 값이 이동한 횟수 
+        for (int t = 2; t <= 2 * limit; t++) {  // 모든 배열 순회 
+            curMoves += diff[t]; 
+            ans = Math.min(ans, curMoves);     // 이동하면서 바뀐 수와 최소값 비교하여 더 최소치인 값 출력 
+        }
+
+        return ans; 
+    }
+}
+
+// 시간복잡도 : O(N + limit) => 배열을 한 번씩 순회하면서 2부터 2*limit까지 누적 합을 계산 
