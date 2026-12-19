@@ -1,0 +1,43 @@
+class Solution {
+    public int[] rearrangeBarcodes(int[] barcodes) {
+        int n = barcodes.length;
+        int[] count = new int[10001];
+        int maxCount = 0;
+        int maxNum = 0;
+
+        // 1. 각 바코드의 빈도수 계산 및 최빈값 찾기
+        for (int b : barcodes) {
+            count[b]++;
+            if (count[b] > maxCount) {
+                maxCount = count[b];
+                maxNum = b;
+            }
+        }
+
+        int[] result = new int[n];
+        int idx = 0;
+
+        // 2. 최빈값을 짝수 인덱스(0, 2, 4...)에 먼저 배치
+        while (count[maxNum] > 0) {
+            result[idx] = maxNum;
+            idx += 2;
+            count[maxNum]--;
+        }
+
+        // 3. 나머지 숫자들을 빈 칸에 순차적으로 배치
+        for (int num = 1; num <= 10000; num++) {
+            while (count[num] > 0) {
+                // 짝수 인덱스를 다 채웠다면 홀수 인덱스(1)부터 시작
+                if (idx >= n) {
+                    idx = 1;
+                }
+                result[idx] = num;
+                idx += 2;
+                count[num]--;
+            }
+        }
+
+        return result;
+    }
+}
+// 시간복잡도 : O(N + K) => N은 배열의 길이, K는 바코드의 최댓값
