@@ -1,0 +1,59 @@
+class Solution {
+    public String entityParser(String text) {
+
+        // HTML 엔티티와 특수문자와의 연결
+        // 1. 변환 대상 HTML 엔티티
+        String[] entities = {
+            "&quot;", "&apos;", "&amp;",
+            "&gt;", "&lt;", "&frasl;"
+        };
+
+        // 2. 엔티티에 대응하는 특수문자
+        char[] symbols = {
+            '"', '\'', '&', '>', '<', '/'
+        };
+
+        // 3. 결과 문자열 생성
+        StringBuilder sb = new StringBuilder();
+
+        int i = 0;
+
+        // 4. 문자열 순회
+        while (i < text.length()) {
+
+            boolean matched = false;
+
+            // 5. HTML 엔티티 시작 여부 확인
+            // 엔티티는 &로 시작함 -> 현재 문자가 &일 경우 엔티티 비교 진행
+            if (text.charAt(i) == '&') {
+
+                // 6. 6가지 엔티티 비교
+                for (int j = 0; j < entities.length; j++) {
+
+                    if (text.startsWith(entities[j], i)) {
+
+                        // 7. 대응하는 특수문자 추가
+                        sb.append(symbols[j]);
+
+                        // 8. 엔티티 길이만큼 이동
+                        i += entities[j].length();
+
+                        matched = true;
+                        break;
+                    }
+                }
+            }
+
+            // 9. 변환 대상이 아닌 문자는 그대로 추가
+            if (!matched) {
+                sb.append(text.charAt(i));
+                i++;
+            }
+        }
+
+        // 10. 최종 문자열 반환
+        return sb.toString();
+    }
+}
+
+// 시간복잡도 : O(N) => 입력 문자열 배열 수만큼 순회
