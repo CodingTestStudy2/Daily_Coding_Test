@@ -1,0 +1,57 @@
+import java.util.Arrays;
+
+class Solution {
+    public int maxProduct(String s) {
+        int n = s.length();
+        // 각 비트마스크가 팰린드롬인지 여부를 저장할 배열 (총 2^n 가지)
+        boolean[] isPalindrome = new boolean[1 << n];
+        Arrays.fill(isPalindrome, true);
+
+        // 1. 모든 부분 수열(1 ~ 2^n - 1)에 대해 팰린드롬 여부 판별
+        for (int mask = 1; mask < (1 << n); mask++) {
+            int left = 0;
+            int right = n - 1;
+
+            while (left < right) {
+                // mask에 포함되지 않은 왼쪽 문자 건너뛰기
+                while (left < right && (mask & (1 << left)) == 0) {
+                    left++;
+                }
+                // mask에 포함되지 않은 오른쪽 문자 건너뛰기
+                while (left < right && (mask & (1 << right)) == 0) {
+                    right--;
+                }
+                // 양 끝 문자가 다르면 팰린드롬이 아님
+                if (left < right && s.charAt(left) != s.charAt(right)) {
+                    isPalindrome[mask] = false;
+                    break;
+                }
+                left++;
+                right--;
+            }
+        }
+
+        int maxProd = 0;
+
+        // 2. 서로 겹치지 않는 두 팰린드롬 부분 수열의 길이 곱 최댓값 계산
+        for (int mask1 = 1; mask1 < (1 << n); mask1++) {
+            if (!isPalindrome[mask1]) continue;
+            
+            int len1 = Integer.bitCount(mask1);
+            // mask1이 사용하지 않은 나머지 인덱스들의 집합 (여집합)
+            int complement = ((1 << n) - 1) ^ mask1;
+
+            // 여집합의 모든 부분집합(mask2)만 순회하여 중복 탐색 방지
+            for (int mask2 = complement; mask2 > 0; mask2 = (mask2 - 1) & complement) {
+                if (isPalindrome[mask2]) {
+                    int len2 = Integer.bitCount(mask2);
+                    maxProd = Math.max(maxProd, len1 * len2);
+                }
+            }
+        }
+
+        return maxProd;
+    }
+}
+
+// 시간복잡도는 모르게씀..
