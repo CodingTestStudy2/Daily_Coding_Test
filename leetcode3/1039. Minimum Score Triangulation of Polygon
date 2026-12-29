@@ -1,0 +1,35 @@
+class Solution {
+    public int minScoreTriangulation(int[] values) {
+        int n = values.length; 
+        int[][] mini = new int[n][n];        // 최소 점수를 저장하는 배열 
+
+        // 각 삼각형 구간의 꼭짓점 개수 설정 
+        for (int len = 3; len <= n; len++) {
+            // 시작 인덱스 설정 
+            for (int i = 0; i + len <= n; i++) {
+                // 마지막 인덱스 설정  
+                int j = i + len - 1; 
+
+                // 최솟값을 구하기 위한 초기화 
+                mini[i][j] = Integer.MAX_VALUE; 
+
+                // 중간 꼭짓점 선택 
+                for (int k = i + 1; k < j; k++) {
+                    // 현재 삼각형의 점수 
+                    int tri = values[i] * values[j] * values[k];
+
+                    // 양쪽 구간의 최소 점수와 현재 삼각형 점수 합산 
+                    int score = mini[i][k] + mini[k][j] + tri; 
+
+                    // 최솟값 갱신 (가장 작은 수가 나올 경우, 해당 수를 채택하기 위함) 
+                    mini[i][j] = Math.min(mini[i][j], score);
+                }
+            }
+        }
+
+        // 전체 다각형의 최소 점수 반환 
+        return mini[0][n - 1];
+    }
+}
+
+// 시간복잡도 : O(N^3) => 상태의 개수(이중 for문으로 O(N^2)임)마다 중간점 k를 찾는 반복문(for문) O(N)이 수행됨
